@@ -14,10 +14,10 @@ class PostController {
                 content: Joi.string().required()
             })
 
-            const {error, value} = schema.validate(req.body)
+            const { error, value } = schema.validate(req.body)
 
-            if(error) {
-                return res.status(400).json({error: error.details[0].message})
+            if (error) {
+                return res.status(400).json({ error: error.details[0].message })
             }
 
             const result = await this.postService.createPost(value)
@@ -28,7 +28,30 @@ class PostController {
                 status: "failure",
                 message: "failed to create post"
             })
-        } 
+        }
+    }
+
+    async getAllPost(req, res) {
+        try {
+
+            const options = {
+                page: parseInt(req.query.page) || 1,
+                limit: parseInt(req.query.limit) || 10
+            }
+
+            const posts = await this.postService.getAllPost(options)
+            res.json({
+                status: "success",
+                message: "fetched all posts",
+                data: posts
+            })
+
+        } catch (err) {
+            return res.status(400).json({
+                satus: "failure",
+                message: "failed to fetch all posts"
+            })
+        }
     }
 
 }

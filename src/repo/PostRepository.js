@@ -8,6 +8,12 @@ class PostRepository {
         return await post.save();
     }
 
+    async findAllByUser(userId) {
+        return await this.Post.find({
+            userId: userId
+        })
+    }
+
     async findById(id) {
         return await this.Post.findById(id)
     }

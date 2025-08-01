@@ -16,18 +16,18 @@ const UserRepository = require('./repo/UserRepository');
 const PostRepository = require('./repo/PostRepository')
 
 // Services
-const UserService = require('./services/UserService');
+const UserService = require('./services/UserService')
 const PostService = require('./services/PostService')
 
 // Controllers
-const UserController = require('./controllers/UserController');
+const UserController = require('./controllers/UserController')
 const PostController = require('./controllers/PostController')
 
 // Middleware
 const authMiddleware = require('./middlewares/auth');
 
 // Routes
-const createUserRoutes = require('./routes/userRoutes');
+const createUserRoutes = require('./routes/UserRoutes');
 const createPostRoutes = require('./routes/PostRoutes')
 
 class App {
