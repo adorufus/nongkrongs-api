@@ -22,7 +22,8 @@ class UserService {
   }
 
   async authenticateUser(email, password) {
-    const user = await this.userRepository.findByEmail(email);
+    // need password field to compare because schema has select: false
+    const user = await this.userRepository.findByEmail(email, true);
     if (!user || !(await user.comparePassword(password))) {
       throw new Error('Invalid credentials');
     }
@@ -51,8 +52,13 @@ class UserService {
   }
 
   sanitizeUser(user) {
-    const userObj = user.toObject();
-    delete userObj.password;
+    let userObj;
+    if (user && typeof user.toObject === 'function') {
+      userObj = user.toObject();
+    } else {
+      userObj = Object.assign({}, user);
+    }
+    if (userObj.password) delete userObj.password;
     return userObj;
   }
 }

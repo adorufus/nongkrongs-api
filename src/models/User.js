@@ -5,7 +5,9 @@ const userSchema = new mongoose.Schema({
     name: {
         type: String,
         required: true,
-        trim: true
+        trim: true,
+        minlength: 3,
+        maxlength: 30
     },
     email: {
         type: String,
@@ -17,10 +19,36 @@ const userSchema = new mongoose.Schema({
     password: {
         type: String,
         required: true,
-        minlength: 6
+        minlength: 6,
+        select: false
+    },
+    bio: {
+        type: String,
+        maxlength: 150,
+        default: ""
+    },
+    avatarUrl: {
+        type: String,
+        default: ""
+    },
+    isPrivate: {
+        type: Boolean,
+        default: false
+    },
+    followersCount: {
+        type: Number,
+        default: 0
+    },
+    followingCount: {
+        type: Number,
+        default: 0
+    },
+    postsCount: {
+        type: Number,
+        default: 0
     },
     userId: {
-        type: ObjectId,
+        type: mongoose.Schema.ObjectId,
         
     }
 }, {

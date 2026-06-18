@@ -9,9 +9,15 @@ class PostController {
     async createPost(req, res) {
         try {
 
+            const mediaItem = Joi.object({
+                url: Joi.string().uri().required(),
+                type: Joi.string().valid('image', 'video').default('image')
+            })
+
             const schema = Joi.object({
-                title: Joi.string(),
-                content: Joi.string().required()
+                title: Joi.string().allow('', null),
+                content: Joi.string().required(),
+                media: Joi.array().items(mediaItem)
             })
 
             const { error, value } = schema.validate(req.body)
@@ -20,7 +26,19 @@ class PostController {
                 return res.status(400).json({ error: error.details[0].message })
             }
 
-            const result = await this.postService.createPost(value)
+            const payload = { ...value }
+
+            // prefer authenticated user as author when available
+            if (req.user && req.user.id) {
+                payload.author = req.user.id
+            }
+
+            // if no authenticated user, require author in payload (Post model requires it)
+            if (!payload.author) {
+                return res.status(400).json({ error: "author is required" })
+            }
+
+            const result = await this.postService.createPost(payload)
             res.status(201).json(result)
 
         } catch (err) {
@@ -36,7 +54,9 @@ class PostController {
 
             const options = {
                 page: parseInt(req.query.page) || 1,
-                limit: parseInt(req.query.limit) || 10
+                limit: parseInt(req.query.limit) || 10,
+                author: req.query.author, // optional filter
+                sort: req.query.sort || '-createdAt'
             }
 
             const posts = await this.postService.getAllPost(options)

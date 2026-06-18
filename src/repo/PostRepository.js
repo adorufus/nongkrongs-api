@@ -9,22 +9,34 @@ class PostRepository {
     }
 
     async findAllByUser(userId) {
+        // model now uses `author` ref
         return await this.Post.find({
-            userId: userId
-        })
+            author: userId
+        }).populate('author', '-password -email');
     }
 
     async findById(id) {
         return await this.Post.findById(id)
+            .populate('author', '-password -email');
     }
 
     async findAll(options = {}) {
-        const { page = 1, limit = 10 } = options
+        const {
+            page = 1,
+            limit = 10,
+            author,      // allow filtering by author
+            sort = '-createdAt' // default newest first
+        } = options
         const skip = (page - 1) * limit
 
-        return await this.Post.find()
+        const filter = {}
+        if (author) filter.author = author
+
+        return await this.Post.find(filter)
+            .sort(sort)
             .skip(skip)
             .limit(limit)
+            .populate('author', '-password -email')
 
     }
 
@@ -32,7 +44,7 @@ class PostRepository {
         return await this.Post.findByIdAndUpdate(id, updateData, {
             new: true,
             runValidators: true
-        });
+        }).populate('author', '-password -email');
     }
 
     async delete(id) {
